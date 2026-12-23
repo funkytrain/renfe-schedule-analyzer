@@ -15,11 +15,11 @@ export default function SeccionColapsable({ titulo, icono, children }) {
       </h2>
 
       <div
-        className={`overflow-hidden transition-all duration-300 ${
-          abierta ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
+        className={`grid grid-cols-1 transition-all duration-300 ${
+          abierta ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         }`}
       >
-        {children}
+        <div className="overflow-hidden min-h-0">{children}</div>
       </div>
     </div>
   );
