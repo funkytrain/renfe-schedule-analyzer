@@ -53,7 +53,7 @@ export default function UserGuideModal({ onClose }) {
             <h3 className="font-semibold text-base text-green-700 mb-2">🚀 Cómo Empezar</h3>
             <ol className="list-decimal list-inside space-y-1">
               <li>La aplicación carga con <strong>datos de ejemplo</strong> para explorar</li>
-              <li>Configura tu <strong>clave inicial</strong> (101-115) y <strong>día de inicio</strong></li>
+              <li>Configura tu <strong>clave inicial</strong> (la del día 1 del mes)</li>
               <li>Selecciona el <strong>mes y año</strong> a analizar</li>
               <li>Explora las pestañas <strong>Análisis General</strong> y <strong>Cumplimiento</strong></li>
               <li>Opcionalmente, carga tu propio archivo CSV</li>
@@ -102,13 +102,12 @@ export default function UserGuideModal({ onClose }) {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td className="p-2 border">Trabajo efectivo diario</td><td className="p-2 border font-medium">9 horas</td></tr>
-                  <tr><td className="p-2 border">Servicio en trenes</td><td className="p-2 border font-medium">9 horas</td></tr>
-                  <tr><td className="p-2 border">Duración total turno</td><td className="p-2 border font-medium text-red-600">11 horas (crítico)</td></tr>
-                  <tr><td className="p-2 border">Umbral mayor dedicación</td><td className="p-2 border font-medium">8h 13min</td></tr>
+                  <tr><td className="p-2 border">Jornada efectiva diaria</td><td className="p-2 border font-medium">9 horas (ampliable en turnos de ida y regreso)</td></tr>
+                  <tr><td className="p-2 border">Viajes sin servicio</td><td className="p-2 border font-medium">6 horas por ciclo</td></tr>
+                  <tr><td className="p-2 border">Umbral mayor dedicación</td><td className="p-2 border font-medium">9 horas naturales</td></tr>
                   <tr><td className="p-2 border">Mayor dedicación + merma mensual</td><td className="p-2 border font-medium">25 horas</td></tr>
-                  <tr><td className="p-2 border">Descanso semanal</td><td className="p-2 border font-medium">60 horas mínimo</td></tr>
-                  <tr><td className="p-2 border">Descanso desvinculado</td><td className="p-2 border font-medium">38 horas mínimo</td></tr>
+                  <tr><td className="p-2 border">Descanso entre ciclos normales</td><td className="p-2 border font-medium">62 horas mínimo</td></tr>
+                  <tr><td className="p-2 border">Descanso entre ciclos reducidos</td><td className="p-2 border font-medium">38 horas mínimo</td></tr>
                 </tbody>
               </table>
             </div>
@@ -183,16 +182,17 @@ export default function UserGuideModal({ onClose }) {
               <div className="bg-gray-50 p-3 rounded">
                 <p className="font-medium text-sm">¿Qué es la "regla de esperas"?</p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Las esperas superiores a 60 minutos entre servicios computan como
-                  30 minutos de trabajo efectivo.
+                  Los intervalos de menos de 90 minutos entre dos servicios cuentan como trabajo
+                  efectivo. Si en la jornada hay varias esperas o viajes sin servicio, cuentan todos
+                  menos el más largo.
                 </p>
               </div>
 
               <div className="bg-gray-50 p-3 rounded">
-                <p className="font-medium text-sm">¿Qué hago si supero las 11 horas de turno?</p>
+                <p className="font-medium text-sm">¿Hay un máximo de horas naturales por turno?</p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Según la normativa, el interventor debe abandonar el servicio al
-                  alcanzar las 11 horas naturales. Es una infracción crítica.
+                  No. El límite es de 9 horas de trabajo efectivo al día. Lo que pase de 9 horas
+                  naturales es mayor dedicación y suma en el cómputo mensual.
                 </p>
               </div>
             </div>
