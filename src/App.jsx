@@ -6,8 +6,12 @@ import autoTable from 'jspdf-autotable';
 import SeccionColapsable from "./SeccionColapsable";
 import CSVHelpModal from "./CSVHelpModal";
 import UserGuideModal from "./UserGuideModal";
+import MarcoReguladorModal from "./MarcoReguladorModal";
+import useDarkMode from "./useDarkMode";
+import OnboardingTour, { TOUR_KEY } from "./OnboardingTour";
 import { DEFAULT_CSV_DATA } from "./defaultCsv";
 import {
+  JORNADA_CICLICA_POR_DIA,
   dayMap,
   getDaysInMonth,
   getStartingDay,
@@ -46,6 +50,11 @@ const ScheduleAnalyzer = () => {
   const [showCSVHelp, setShowCSVHelp] = useState(false); // Muestra la ayuda del CSV
   const [csvFileName, setCsvFileName] = useState(null); // Para mostrar nombre del archivo cargado
   const [showUserGuide, setShowUserGuide] = useState(false); // Muestra la guía de usuario
+  const [showMarco, setShowMarco] = useState(false); // Muestra el Marco Regulador
+  const [dark, toggleDark] = useDarkMode();
+  const [showTour, setShowTour] = useState(() => {
+    try { return !localStorage.getItem(TOUR_KEY); } catch { return false; }
+  });
 
   const data = useMemo(() => parseCSV(csvData), [csvData]);
 
@@ -667,8 +676,8 @@ const ScheduleAnalyzer = () => {
   return (
     <div className="w-full max-w-7xl mx-auto p-3 sm:p-6 bg-gray-50 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Análisis de Gráfico de Interventores Renfe</h1>
-        <div className="flex flex-wrap gap-2">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Análisis de Gráfico de Interventores Renfe Media Distancia</h1>
+        <div className="flex flex-wrap gap-2" data-tour="herramientas">
           <button
             onClick={exportToExcel}
             className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors shadow-md"
@@ -689,10 +698,31 @@ const ScheduleAnalyzer = () => {
           >
             <span>📖</span> Guía de Usuario
           </button>
+          <button
+            onClick={() => setShowMarco(true)}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors shadow-md"
+          >
+            <span>⚖️</span> Marco Regulador
+          </button>
+          <button
+            onClick={() => setShowTour(true)}
+            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors shadow-md"
+            title="Repetir el recorrido guiado"
+          >
+            <span>🧭</span> Recorrido
+          </button>
+          <button
+            onClick={toggleDark}
+            className="flex items-center gap-2 bg-gray-700 hover:bg-gray-800 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors shadow-md"
+            title={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+          >
+            <span>{dark ? "☀️" : "🌙"}</span> {dark ? "Claro" : "Oscuro"}
+          </button>
         </div>
       </div>
         {/* Carga de CSV */}
-        <div className="bg-white p-3 sm:p-4 rounded-lg shadow-md mb-4 sm:mb-6">
+        <div data-tour="csv" className="bg-white p-3 sm:p-4 rounded-lg shadow-md mb-4 sm:mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex items-center gap-2">
                     <label className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded text-sm font-medium transition-colors">
@@ -751,7 +781,7 @@ const ScheduleAnalyzer = () => {
         </div>
 
       {/* Pestañas de navegación */}
-      <div className="mb-4 sm:mb-6 border-b border-gray-200 overflow-x-auto">
+      <div data-tour="pestanas" className="mb-4 sm:mb-6 border-b border-gray-200 overflow-x-auto">
         <nav className="flex space-x-2 sm:space-x-4 min-w-max">
           <button
             onClick={() => setActiveTab('analysis')}
@@ -781,7 +811,7 @@ const ScheduleAnalyzer = () => {
         </nav>
       </div>
       
-      <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md mb-4 sm:mb-6">
+      <div data-tour="config" className="bg-white p-4 sm:p-6 rounded-lg shadow-md mb-4 sm:mb-6">
         <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Configuración del análisis - {monthNames[selectedMonth]} {selectedYear} ({getDaysInMonth(selectedMonth, selectedYear)} días)</h2>
         <div className="flex gap-3 sm:gap-4 flex-wrap">
           <div>
@@ -1145,7 +1175,7 @@ const ScheduleAnalyzer = () => {
           return (
             <SeccionColapsable titulo="Jornada Cíclica y Horas Extraordinarias" icono="⏰">
               <p className="text-xs sm:text-sm text-gray-600 mb-1">
-                La <strong>jornada cíclica</strong> es la jornada efectiva total del ciclo, calculada como la suma de la jornada efectiva de todos sus turnos más el <strong>50% de los viajes sin servicio (SS)</strong> que no hayan contado ya como efectivos. El máximo es <strong>nº días × 8h</strong>. El exceso son <strong>horas extraordinarias</strong>.
+                La <strong>jornada cíclica</strong> es la jornada efectiva total del ciclo, calculada como la suma de la jornada efectiva de todos sus turnos más el <strong>50% de los viajes sin servicio (SS)</strong> que no hayan contado ya como efectivos. El máximo es <strong>nº días × {formatMinutes(JORNADA_CICLICA_POR_DIA)}</strong>. El exceso son <strong>horas extraordinarias</strong>.
               </p>
               <p className="text-xs text-gray-500 mb-4">
                 Las horas extraordinarias se acumulan en el fondo de compensación. Cada 8h acumuladas generan un descanso compensatorio a disfrutar en las 14 semanas siguientes.
@@ -1173,7 +1203,7 @@ const ScheduleAnalyzer = () => {
                           Jornada cíclica: <strong>{formatMinutes(ciclo.jornadaCiclica)}</strong>
                         </div>
                         <div className="text-xs text-gray-500">
-                          Máximo ({ciclo.dias.length} días × 8h): {formatMinutes(ciclo.maximoCiclico)}
+                          Máximo ({ciclo.dias.length} días × {formatMinutes(JORNADA_CICLICA_POR_DIA)}): {formatMinutes(ciclo.maximoCiclico)}
                         </div>
                         {ciclo.horasExtraMin > 0 ? (
                           <div className="text-red-600 font-semibold mt-1">
@@ -1224,7 +1254,7 @@ const ScheduleAnalyzer = () => {
         <div className="space-y-4 sm:space-y-6">
           {/* Resumen ejecutivo */}
           <SeccionColapsable titulo="Resumen de Cumplimiento Normativo" icono="📋">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div data-tour="cumplimiento" className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className={`p-3 sm:p-4 rounded-lg border-l-4 ${analyzeCompliance.violations.length === 0 ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`}>
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Total Infracciones</h3>
                 <p className={`text-2xl sm:text-3xl font-bold ${analyzeCompliance.violations.length === 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -1580,7 +1610,8 @@ const ScheduleAnalyzer = () => {
               <div className="p-4 bg-green-50 rounded-lg">
                 <h4 className="font-semibold text-green-800 mb-2">Jornada Cíclica y Horas Extraordinarias</h4>
                 <p><strong>Jornada cíclica</strong> = suma jornada efectiva de todos los turnos del ciclo + <strong>50% de los SS</strong> que no hayan contado ya como efectivos (2.28).</p>
-                <p className="mt-1"><strong>Máximo cíclico</strong> = nº días trabajo × <strong>8h</strong>: 40h en el ciclo de 5 días (2.41).</p>
+                <p className="mt-1"><strong>Máximo cíclico</strong> = nº días trabajo × <strong>{formatMinutes(JORNADA_CICLICA_POR_DIA)}</strong>: {formatMinutes(5 * JORNADA_CICLICA_POR_DIA)} en el ciclo de 5 días.</p>
+                <p className="mt-1 text-xs text-gray-600">Criterio provisional: sale de la jornada anual de 1.536h en 213 días (III Convenio Grupo Renfe, cláusula 5.ª). El Marco Regulador, anterior, fija 8h por día (40h el ciclo de 5 días, 2.41).</p>
                 <p className="mt-1">El exceso sobre el máximo cíclico son <strong>horas extraordinarias</strong>, que se acumulan al final de cada ciclo en el fondo de compensación.</p>
                 <p className="mt-1 text-xs text-gray-600">Los ciclos cortados por el cambio de mes se muestran como provisionales y no suman en el fondo.</p>
               </div>
@@ -1610,7 +1641,7 @@ const ScheduleAnalyzer = () => {
       {/* PESTAÑA: ANÁLISIS GENERAL (contenido original) */}
       {activeTab === 'analysis' && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+          <div data-tour="resumen" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
             <div className="bg-white p-4 rounded-lg shadow">
               <h3 className="text-sm font-medium text-gray-600">Horas Totales (mes)</h3>
               <p className="text-2xl font-bold text-blue-600">{monthlyStats.totalWorkedHours}h</p>
@@ -1805,6 +1836,15 @@ const ScheduleAnalyzer = () => {
       )}
       {showCSVHelp && (
         <CSVHelpModal onClose={() => setShowCSVHelp(false)} />
+      )}
+      {showTour && (
+        <OnboardingTour
+          onClose={() => setShowTour(false)}
+          setActiveTab={setActiveTab}
+        />
+      )}
+      {showMarco && (
+        <MarcoReguladorModal onClose={() => setShowMarco(false)} />
       )}
       {showUserGuide && (
         <UserGuideModal onClose={() => setShowUserGuide(false)} />

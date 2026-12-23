@@ -318,29 +318,29 @@ test('2.33 la merma causada por un retraso no es infracción del gráfico', () =
 });
 
 test('los ciclos cortados por el cambio de mes son provisionales y no van al fondo', () => {
-  // 5 turnos de 9h (45h) por ciclo: 5h sobre las 40h. Cuatro ciclos completos y uno
-  // cortado (días 29 a 31) con 3h sobre sus 24h
-  const { compliance } = ciclo([1, 2, 3, 4, 5].map(k => turno(k, '08:00', '17:00')));
+  // 5 turnos de 8h (40h) por ciclo: 235 min sobre 36h 5min. Cuatro ciclos completos y uno
+  // cortado (días 29 a 31) con 3 x 47 = 141 min
+  const { compliance } = ciclo([1, 2, 3, 4, 5].map(k => turno(k, '08:00', '16:00')));
   assert.deepEqual(compliance.ciclosAnalysis.map(c => c.completo), [true, true, true, true, false]);
-  assert.equal(compliance.summary.totalHorasExtraCiclo, 4 * 5 * 60);
-  assert.equal(compliance.summary.horasExtraProvisionales, 3 * 60);
+  assert.equal(compliance.summary.totalHorasExtraCiclo, 4 * 235);
+  assert.equal(compliance.summary.horasExtraProvisionales, 141);
 
   // Empezando en la clave 3, el primer ciclo viene del mes anterior
   const cortado = ciclo([1, 2, 3, 4, 5].map(k => turno(k, '08:00', '16:00')), { startingKey: '3' });
   assert.equal(cortado.compliance.ciclosAnalysis[0].completo, false);
 });
 
-test('2.41 la jornada cíclica es de 8 h por día de trabajo', () => {
-  const { compliance } = ciclo([1, 2, 3, 4, 5].map(k => turno(k, '08:00', '16:00')));
-  assert.equal(compliance.ciclosAnalysis[0].maximoCiclico, 40 * 60);
+test('la jornada cíclica es de 7h 13min por día de trabajo (III Convenio)', () => {
+  const { compliance } = ciclo([1, 2, 3, 4, 5].map(k => turno(k, '08:00', '15:13')));
+  assert.equal(compliance.ciclosAnalysis[0].maximoCiclico, 36 * 60 + 5);
   assert.equal(compliance.summary.totalHorasExtraCiclo, 0);
 });
 
 test('2.42 cada 8 h acumuladas en el fondo dan un descanso compensatorio', () => {
-  // Cuatro ciclos de un solo turno de 9h: 1h extra cada uno (240 min).
+  // Cuatro ciclos de un solo turno de 9h: 540 - 433 = 107 min de horas extra cada uno (428).
   // El retraso del día 1 completa el fondo hasta el valor que se quiere probar
   const filas = Array.from({ length: 31 }, (_, d) => (d % 3 === 0 && d < 12 ? turno(d + 1, '08:00', '17:00') : descanso(d + 1)));
   const fondo = (retraso) => analizar(csv(...filas), { delayOverrides: { 1: retraso } }).compliance.summary;
-  assert.deepEqual([fondo(239).fondoCompensacion, fondo(239).descansosCompensatorios], [479, 0]);
-  assert.deepEqual([fondo(240).fondoCompensacion, fondo(240).descansosCompensatorios], [480, 1]);
+  assert.deepEqual([fondo(51).fondoCompensacion, fondo(51).descansosCompensatorios], [479, 0]);
+  assert.deepEqual([fondo(52).fondoCompensacion, fondo(52).descansosCompensatorios], [480, 1]);
 });

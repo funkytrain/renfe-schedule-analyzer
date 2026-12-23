@@ -325,10 +325,12 @@ Para **ciclos reducidos** (3 días, 1 descanso): mínimo grafiado 38h. < 38h →
 Jornada cíclica = Σ jornada efectiva de todos los turnos del ciclo
                  + 50% de los viajes sin servicio (SS) que no hayan contado ya como efectivos
 
-Máximo cíclico = nº días trabajados × 8h (40h en el ciclo de 5 días, punto 2.41)
+Máximo cíclico = nº días trabajados × 7h 13min (36h 5min en el ciclo de 5 días)
 
 Horas extraordinarias = max(0, jornada cíclica − máximo cíclico)
 ```
+
+Los 7h 13min salen de la jornada anual de 1.536h en 213 días (III Convenio colectivo del Grupo Renfe, cláusula 5.ª). Es un criterio provisional: el Marco Regulador, anterior, fija 8h por día de trabajo (40h en el ciclo de 5 días, punto 2.41).
 
 Las horas extraordinarias se acumulan al cierre de cada ciclo en el **fondo de compensación**. Los ciclos que empiezan o acaban fuera del mes se muestran como provisionales y no suman.
 
@@ -372,7 +374,7 @@ Cuando el descanso entre dos turnos consecutivos no alcanza el mínimo para fina
 
 ### ¿Cómo se calcula la jornada cíclica?
 
-Es la suma de la jornada efectiva de todos los turnos del ciclo más el 50% de los viajes sin servicio (SS) que no hayan contado ya como efectivos. El máximo permitido es el número de días trabajados multiplicado por 8h. El exceso son horas extraordinarias.
+Es la suma de la jornada efectiva de todos los turnos del ciclo más el 50% de los viajes sin servicio (SS) que no hayan contado ya como efectivos. El máximo permitido es el número de días trabajados multiplicado por 7h 13min. El exceso son horas extraordinarias.
 
 ### ¿Qué es el fondo de compensación?
 
