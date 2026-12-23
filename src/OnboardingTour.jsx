@@ -22,7 +22,7 @@ const PASOS = [
     tab: "analysis",
     titulo: "2. Configura el mes",
     texto:
-      "Elige la clave y el día de la semana con los que empieza tu gráfico, y el mes y año a analizar. El calendario se genera solo.",
+      "Elige la clave con la que empieza tu gráfico, y el mes y año a analizar. El día de la semana y el calendario salen solos.",
   },
   {
     target: "pestanas",

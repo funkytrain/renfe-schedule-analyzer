@@ -1,6 +1,6 @@
 # Analizador de Gráfico de Interventores Renfe
 
-Aplicación web para analizar horarios de interventores de Renfe y verificar el cumplimiento de la normativa laboral ferroviaria española, basada en el **Marco Regulador de Intervención MD**.
+Aplicación web para analizar horarios de interventores de Renfe y verificar el cumplimiento de la normativa laboral ferroviaria española, basada en el **Marco Regulador del Personal de Intervención Regionales**.
 
 ---
 
@@ -25,7 +25,7 @@ Esta herramienta permite a los interventores de Renfe:
 
 - **Cargar archivos Excel o CSV** directamente sin conversiones manuales
 - **Analizar su gráfico mensual** de turnos y servicios
-- **Verificar el cumplimiento** de la normativa laboral del Marco Regulador de Intervención MD
+- **Verificar el cumplimiento** de la normativa laboral del Marco Regulador del Personal de Intervención Regionales
 - **Detectar infracciones** y advertencias automáticamente
 - **Calcular mayor dedicación, mermas y jornada cíclica** según la normativa
 - **Detectar enlaces de jornada (empalmes)** con fusión correcta de turnos
@@ -40,7 +40,7 @@ Esta herramienta permite a los interventores de Renfe:
 
 1. **Abre la aplicación** en tu navegador
 2. La aplicación carga con **datos de ejemplo** para que puedas explorar las funcionalidades
-3. Configura tu **clave inicial** y **día de la semana** de inicio
+3. Configura tu **clave inicial** (la del día 1 del mes)
 4. Selecciona el **mes y año** que deseas analizar
 5. Explora las pestañas **Análisis General** y **Cumplimiento**
 
@@ -53,7 +53,7 @@ En la parte superior encontrarás los controles de configuración:
 | Campo | Descripción |
 |-------|-------------|
 | **Clave inicial** | Tu número de turno de inicio (según el rango de claves de tu gráfico) |
-| **Día de la semana** | El día en que comienza el mes (L, M, X, J, V, S, D) |
+| **El día 1 cae en** | Día de la semana en que comienza el mes. Se calcula solo a partir del mes y el año |
 | **Mes** | El mes a analizar |
 | **Año** | El año a analizar |
 
@@ -98,7 +98,7 @@ Muestra estadísticas globales del mes:
 Panel con indicadores visuales (✅/❌/⚠️) para cada límite normativo:
 
 - Jornada efectiva 9h (trabajo efectivo por turno)
-- Servicio en trenes (máximo 9h)
+- Viajes sin servicio (máximo 6h por ciclo)
 - Empalmes de jornada detectados
 - Descanso entre ciclos (tabla de 4 niveles)
 - Horas extraordinarias por ciclo
@@ -112,14 +112,14 @@ Panel con desglose del cómputo mensual de excesos y mermas y el estado del fond
 - **Naranja** (25h–30h): Supera el límite grafiado pero sin generar compensación todavía
 - **Rojo** (> 30h): El exceso sobre 30h pasa al fondo de compensación
 
-El **fondo de compensación** acumula horas extraordinarias de ciclo y el exceso del cómputo mensual sobre 30h. Cada **7h 13min** acumuladas generan un descanso compensatorio a disfrutar en las 14 semanas siguientes.
+El **fondo de compensación** acumula horas extraordinarias de ciclo y el exceso del cómputo mensual sobre 30h. Cada **8h** acumuladas generan un descanso compensatorio a disfrutar en las 14 semanas siguientes.
 
 ### Infracciones y Advertencias
 
 - **Infracciones críticas** (rojo): Enlace de jornada, superación de límites de descanso entre ciclos, exceso del límite mensual de 25h
-- **Infracciones altas** (naranja): Jornada efectiva > 9h, servicio en trenes > 9h, merma de descanso entre ciclos
-- **Infracciones medias** (amarillo): Merma de descanso diario entre turnos consecutivos
-- **Advertencias**: Mayor dedicación, turno cercano al límite, fondo de compensación, cómputo mensual
+- **Infracciones altas** (naranja): Jornada efectiva > 9h, merma de descanso entre ciclos
+- **Infracciones medias** (amarillo): Merma de descanso diario no permitida, descansos diarios del ciclo por debajo de 60h (42h en residencia), más de 6h de viajes sin servicio en un ciclo
+- **Advertencias**: Mayor dedicación, merma permitida o causada por un retraso, jornada ampliada de ida y regreso, fondo de compensación, cómputo mensual
 
 ### Enlace de Jornada
 
@@ -129,7 +129,7 @@ Panel específico que aparece cuando se detectan empalmes. Muestra los pares de 
 
 Tabla completa con:
 - Trabajo efectivo ajustado por día
-- Servicio en trenes
+- Servicios (T/AUX)
 - Jornada ordinaria total
 - Mayor dedicación generada
 - Indicadores de cumplimiento por día
@@ -173,7 +173,7 @@ Haz clic en el botón **"📊 Exportar Excel"** en la parte superior para genera
 | Hoja | Contenido |
 |------|-----------|
 | **Resumen** | Configuración del análisis, estadísticas mensuales completas, indicadores de cumplimiento |
-| **Detalle Diario** | Tabla día a día con: clave, tipo, horas totales, efectivas, SS, esperas, tren, turno total, mayor dedicación, hotel, retraso |
+| **Detalle Diario** | Tabla día a día con: clave, tipo, horas totales, jornada efectiva, SS, esperas, T/AUX, turno total, mayor dedicación, hotel, retraso |
 | **Infracciones** | Listado completo de violaciones: tipo, severidad, día, clave, valor vs límite, exceso, mensaje explicativo |
 | **Avisos** | Advertencias no críticas: tipo, día, clave, mensaje |
 | **Pernoctas** | Análisis de noches en hotel: días, ubicación, horarios, descanso, estado (OK/MERMA/EMPALME) |
@@ -215,7 +215,7 @@ Ambas exportaciones se generan **íntegramente en tu navegador**. Ningún dato s
 ### Formatos Soportados
 
 - **Archivos Excel (.xlsx, .xls)**: Se convierten automáticamente a CSV en tu navegador
-- **Archivos CSV (.csv)**: Se cargan directamente
+- **Archivos CSV (.csv)**: Se cargan directamente, separados por comas o por punto y coma
 
 ### Formato del CSV
 
@@ -256,14 +256,14 @@ El archivo debe contener las siguientes columnas:
 |--------|-------------|-----------------|
 | T | Servicio en tren (incluye toma/deje de 15min c/u) | Sí |
 | AUX | Servicio auxiliar en estación | Sí |
-| SS | Viaje sin servicio (desplazamiento) | No (50% computa en jornada cíclica) |
-| TAXI | Traslado en taxi | No |
+| SS | Viaje sin servicio (desplazamiento) | Solo si no es la espera o viaje más largo de la jornada; si lo es, computa al 50% en la jornada cíclica |
+| TAXI | Traslado en taxi | Igual que SS, sin los 15min de espera previa |
 
 ---
 
 ## Normativa Aplicada
 
-La aplicación implementa el **Marco Regulador de Intervención MD** de Renfe. A continuación se recogen los conceptos y umbrales utilizados.
+La aplicación implementa el **Marco Regulador del Personal de Intervención Regionales** de Renfe. A continuación se recogen los conceptos y umbrales utilizados.
 
 ### Jornada Diaria
 
@@ -271,8 +271,8 @@ La aplicación implementa el **Marco Regulador de Intervención MD** de Renfe. A
 |----------|------------|
 | **Jornada ordinaria** | Tiempo total del turno desde inicio hasta fin |
 | **Jornada efectiva** | Jornada ordinaria menos el único intervalo no efectivo de mayor duración (espera o SS) |
-| **Máximo jornada ordinaria** | 9h (ampliable en turno de única circulación o servicio de ida y regreso con ida ≤6h y sin servicios anterior/posterior) |
-| **Mayor dedicación** | Exceso de la jornada ordinaria sobre **8h 13min** |
+| **Máximo de jornada efectiva** | 9h al día (2.21), ampliable en turnos de ida y regreso con ida ≤6h y sin servicios antes ni después. No hay máximo de horas naturales |
+| **Mayor dedicación** | Exceso de la jornada ordinaria sobre **9h naturales** (2.31) |
 
 ### Intervalos de Tiempo
 
@@ -281,7 +281,7 @@ La aplicación implementa el **Marco Regulador de Intervención MD** de Renfe. A
 | **Tiempo efectivo** | Servicios en trenes (T/AUX, incluida toma y deje de 15min); servicios en estaciones (reserva, ATTs); intervalos entre servicios efectivos < 90min |
 | **Tiempo no efectivo** | Viajes sin servicio (SS); esperas ≥ 90min; 15min previos a SS al inicio del turno; tiempo desde deje hasta primer tren de regreso |
 
-Solo se descuenta el intervalo no efectivo de mayor duración. Máximo 6h de SS por ciclo.
+Solo se descuenta el intervalo no efectivo de mayor duración (2.24 a 2.27). Máximo 6h de SS por ciclo (2.28). Los retrasos cuentan como parte del último servicio del turno.
 
 ### Descanso Diario Entre Turnos
 
@@ -301,7 +301,9 @@ Solo se descuenta el intervalo no efectivo de mayor duración. Máximo 6h de SS 
 | ≥ 6h y < 9h | **Merma de descanso** (9h − tiempo alcanzado) |
 | < 6h | **Enlace de jornada** — los dos turnos se fusionan |
 
-**Enlace de jornada:** cuando el descanso no alcanza el mínimo para finalizar jornada, los dos turnos se tratan como una única jornada ordinaria. Mayor dedicación = (turno1 + descanso + turno2) − 8h 13min. Solo puede producirse por retrasos en la circulación, nunca en gráfico.
+**Enlace de jornada:** cuando el descanso no alcanza el mínimo para finalizar jornada, los dos turnos se tratan como una única jornada ordinaria. Mayor dedicación = (turno1 + descanso + turno2) − 9h. El límite de 9h efectivas se comprueba sobre toda la jornada enlazada, con el descanso intermedio como espera. Solo puede producirse por retrasos en la circulación, nunca en gráfico.
+
+**Descanso reducido permitido:** se puede grafiar una merma por ciclo si se respetan en conjunto los descansos diarios del ciclo (2.34). En el ciclo normal son 60h, 42 de ellas en residencia (2.48); en los reducidos la aplicación toma la suma de los mínimos de cada descanso. La merma suma siempre en el cómputo mensual, aunque no sea infracción, y la causada por un retraso tampoco lo es.
 
 ### Descanso Entre Ciclos (ciclos normales de 5 días)
 
@@ -321,18 +323,20 @@ Para **ciclos reducidos** (3 días, 1 descanso): mínimo grafiado 38h. < 38h →
 
 ```
 Jornada cíclica = Σ jornada efectiva de todos los turnos del ciclo
-                 + 50% de los viajes sin servicio (SS) del ciclo
+                 + 50% de los viajes sin servicio (SS) que no hayan contado ya como efectivos
 
-Máximo cíclico = nº días trabajados × 7h 13min
+Máximo cíclico = nº días trabajados × 7h 13min (36h 5min en el ciclo de 5 días)
 
 Horas extraordinarias = max(0, jornada cíclica − máximo cíclico)
 ```
 
-Las horas extraordinarias se acumulan al cierre de cada ciclo en el **fondo de compensación**.
+Los 7h 13min salen de la jornada anual de 1.536h en 213 días (III Convenio colectivo del Grupo Renfe, cláusula 5.ª). Es un criterio provisional: el Marco Regulador, anterior, fija 8h por día de trabajo (40h en el ciclo de 5 días, punto 2.41).
+
+Las horas extraordinarias se acumulan al cierre de cada ciclo en el **fondo de compensación**. Los ciclos que empiezan o acaban fuera del mes se muestran como provisionales y no suman.
 
 ### Cómputo Mensual de Excesos y Mermas
 
-Se cierra al final del **último ciclo completo del mes**. Si el último ciclo incluye días del mes siguiente, se imputa al mes siguiente.
+Suma la mayor dedicación y la merma de los días del mes.
 
 | Total acumulado | Resultado |
 |-----------------|-----------|
@@ -346,9 +350,7 @@ El fondo acumula:
 1. Horas extraordinarias (exceso de jornada cíclica)
 2. Exceso del cómputo mensual sobre 30h
 
-Cada **7h 13min** acumuladas en el fondo generan **1 descanso compensatorio**, que debe disfrutarse en las **14 semanas siguientes** al cierre del mes en que se generó.
-
-Los días del ciclo en que se disfrutan descansos compensatorios o se devuelven descansos no disfrutados computan con **7h 13min** de jornada efectiva a efectos de tasación.
+Cada **8h** acumuladas en el fondo (2.42) generan **1 descanso compensatorio**, que debe disfrutarse en las **14 semanas siguientes** al cierre del mes en que se generó.
 
 ---
 
@@ -372,11 +374,11 @@ Cuando el descanso entre dos turnos consecutivos no alcanza el mínimo para fina
 
 ### ¿Cómo se calcula la jornada cíclica?
 
-Es la suma de la jornada efectiva de todos los turnos del ciclo más el 50% de los viajes sin servicio (SS) del ciclo. El máximo permitido es el número de días trabajados multiplicado por 7h 13min. El exceso son horas extraordinarias.
+Es la suma de la jornada efectiva de todos los turnos del ciclo más el 50% de los viajes sin servicio (SS) que no hayan contado ya como efectivos. El máximo permitido es el número de días trabajados multiplicado por 7h 13min. El exceso son horas extraordinarias.
 
 ### ¿Qué es el fondo de compensación?
 
-Es un acumulado personal (sin caducidad) donde se suman las horas extraordinarias generadas por exceso de jornada cíclica y el exceso del cómputo mensual sobre 30h. Cada 7h 13min acumuladas generan un descanso compensatorio que debe disfrutarse en las 14 semanas siguientes al cierre del mes.
+Es un acumulado personal (sin caducidad) donde se suman las horas extraordinarias generadas por exceso de jornada cíclica y el exceso del cómputo mensual sobre 30h. Cada 8h acumuladas generan un descanso compensatorio que debe disfrutarse en las 14 semanas siguientes al cierre del mes.
 
 ### ¿Qué pasa si supero las 25h en el cómputo mensual?
 
