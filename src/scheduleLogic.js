@@ -56,7 +56,9 @@ const ESPERA_PREVIA_SS = 15;              // espera antes de salir en tren sin s
 const SS_CICLO_MAX = 360;                 // 6h de viaje sin servicio por ciclo (2.28)
 const IDA_MAX = 360;                      // 6h de ida para poder ampliar la jornada de ida y regreso (2.21)
 const INCIDENCIAS_MINUTOS = 480;          // 8h fijas para los turnos de incidencias
-const JORNADA_CICLICA_POR_DIA = 480;      // 8h por día de trabajo: 40h el ciclo de 5 días, 24h el de 3... (2.41)
+// 7h 13min: 1.536h / 213 días (III Convenio Grupo Renfe, cláusula 5.ª). Provisional, pendiente de
+// confirmar con el sindicato: el Marco Regulador, anterior, fija 8h por día de trabajo (2.41)
+export const JORNADA_CICLICA_POR_DIA = 433;
 const DESCANSO_MIN_RESIDENCIA = 840;      // 14h (2.29)
 const DESCANSO_EMPALME_RESIDENCIA = 600;  // 10h: mínimo para finalizar jornada en residencia (2.33)
 const DESCANSO_MIN_FUERA = 540;           // 9h (2.29)

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a web application for analyzing Renfe train conductor schedules and verifying regulatory compliance. The app parses CSV files containing shift data and validates compliance with Spanish railway labor regulations.
+This is a web application for analyzing Renfe Media Distancia (Regionales) train conductor/interventor schedules and verifying regulatory compliance. The app parses CSV files containing shift data and validates compliance with Spanish railway labor regulations.
 
 **Tech Stack**: React 18 + Vite 5 + Tailwind CSS 3 + Recharts
 
@@ -38,6 +38,9 @@ UI and calculations are separated:
 - **[src/defaultCsv.js](src/defaultCsv.js)**: Embedded sample schedule
 - **[src/SeccionColapsable.jsx](src/SeccionColapsable.jsx)**: Reusable collapsible section component
 - **[src/CSVHelpModal.jsx](src/CSVHelpModal.jsx)**: Modal displaying CSV format documentation
+- **[src/MarcoReguladorModal.jsx](src/MarcoReguladorModal.jsx)**: Searchable Marco Regulador viewer (text in [src/marcoReguladorData.js](src/marcoReguladorData.js))
+- **[src/OnboardingTour.jsx](src/OnboardingTour.jsx)**: First-use guided tour; steps point to `data-tour` attributes
+- **[src/useDarkMode.js](src/useDarkMode.js)**: Persisted dark mode
 - **[src/main.jsx](src/main.jsx)**: React entry point
 
 ### Core Data Flow
@@ -68,7 +71,8 @@ The app uses React useState for:
 
 **Regulatory Limits** ([src/scheduleLogic.js](src/scheduleLogic.js)):
 - Daily max effective work: 9h (540min)
-- No natural-hours maximum per shift; above 9h it is "mayor dedicación"
+- No natural-hours maximum per shift; above 9h it is "mayor dedicación" (2.31)
+- Cyclic workday: 7h 13min per work day (433min, III Convenio: 1,536h / 213 days). Provisional: the Marco (2.41) says 8h, pending confirmation with the union
 - SS maximum: 6h per cycle
 - Daily rests per normal cycle: 60h, 42h of them in residence; one reduced rest per cycle allowed
 - Rest between normal cycles: 62h (3720min)
