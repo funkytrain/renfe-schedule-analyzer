@@ -25,6 +25,8 @@ import {
   checkCompliance,
 } from "./scheduleLogic";
 
+const SIN_CAMBIOS = {};
+
 const ScheduleAnalyzer = () => {
   const [startingKey, setStartingKey] = useState('103');
   const [activeTab, setActiveTab] = useState('analysis');
@@ -32,11 +34,17 @@ const ScheduleAnalyzer = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth()); // 0-11
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const startingDay = getStartingDay(selectedMonth, selectedYear); // El día 1 lo fija el calendario
-  const [incidenciaOverrides, setIncidenciaOverrides] = useState({}); // { día: 'clave' }
+  // Las sustituciones y los retrasos se guardan por mes: { 'año-mes': { día: valor } }
+  const monthKey = `${selectedYear}-${selectedMonth}`;
+  const [incidenciasPorMes, setIncidenciasPorMes] = useState({});
+  const [retrasosPorMes, setRetrasosPorMes] = useState({});
+  const incidenciaOverrides = incidenciasPorMes[monthKey] || SIN_CAMBIOS; // { día: 'clave' }
+  const delayOverrides = retrasosPorMes[monthKey] || SIN_CAMBIOS; // { día: minutosRetraso }
+  const setIncidenciaOverrides = (value) => setIncidenciasPorMes(prev => ({ ...prev, [monthKey]: value }));
+  const setDelayOverrides = (value) => setRetrasosPorMes(prev => ({ ...prev, [monthKey]: value }));
   const [csvData, setCsvData] = useState(DEFAULT_CSV_DATA);
   const [showCSVHelp, setShowCSVHelp] = useState(false); // Muestra la ayuda del CSV
   const [csvFileName, setCsvFileName] = useState(null); // Para mostrar nombre del archivo cargado
-  const [delayOverrides, setDelayOverrides] = useState({}); // { día: minutosRetraso }
   const [showUserGuide, setShowUserGuide] = useState(false); // Muestra la guía de usuario
 
   const data = useMemo(() => parseCSV(csvData), [csvData]);
@@ -64,6 +72,7 @@ const ScheduleAnalyzer = () => {
   const handleCSVUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    event.target.value = ''; // permite volver a cargar el mismo archivo
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -98,8 +107,8 @@ const ScheduleAnalyzer = () => {
       if (isValidSchedule(parseCSV(content))) {
         setCsvData(content);
         setCsvFileName(file.name);
-        setIncidenciaOverrides({}); // Resetear sustituciones al cargar nuevo CSV
-        setDelayOverrides({}); // Los retrasos eran del gráfico anterior
+        setIncidenciasPorMes({}); // Resetear sustituciones al cargar nuevo CSV
+        setRetrasosPorMes({}); // Los retrasos eran del gráfico anterior
       } else {
         alert('El archivo no tiene el formato esperado. Asegúrate de que contiene las columnas: CLAVE, LMXJVSD, N_CIRC, N_VENTA, SERV, IJ, PRES, SAL, DESDE, HASTA, LLEG, DEJ, FJ, y al menos una clave numérica');
       }
@@ -116,8 +125,8 @@ const ScheduleAnalyzer = () => {
     const handleResetCSV = () => {
         setCsvData(DEFAULT_CSV_DATA);
         setCsvFileName(null);
-        setIncidenciaOverrides({});
-        setDelayOverrides({});
+        setIncidenciasPorMes({});
+        setRetrasosPorMes({});
     };
 
   // =============================================
@@ -1136,7 +1145,7 @@ const ScheduleAnalyzer = () => {
           return (
             <SeccionColapsable titulo="Jornada Cíclica y Horas Extraordinarias" icono="⏰">
               <p className="text-xs sm:text-sm text-gray-600 mb-1">
-                La <strong>jornada cíclica</strong> es la jornada efectiva total del ciclo, calculada como la suma de la jornada efectiva de todos sus turnos más el <strong>50% de los viajes sin servicio (SS)</strong> que no hayan contado ya como efectivos. El máximo es <strong>nº días × 7h 13min</strong>. El exceso son <strong>horas extraordinarias</strong>.
+                La <strong>jornada cíclica</strong> es la jornada efectiva total del ciclo, calculada como la suma de la jornada efectiva de todos sus turnos más el <strong>50% de los viajes sin servicio (SS)</strong> que no hayan contado ya como efectivos. El máximo es <strong>nº días × 8h</strong>. El exceso son <strong>horas extraordinarias</strong>.
               </p>
               <p className="text-xs text-gray-500 mb-4">
                 Las horas extraordinarias se acumulan en el fondo de compensación. Cada 8h acumuladas generan un descanso compensatorio a disfrutar en las 14 semanas siguientes.
@@ -1164,7 +1173,7 @@ const ScheduleAnalyzer = () => {
                           Jornada cíclica: <strong>{formatMinutes(ciclo.jornadaCiclica)}</strong>
                         </div>
                         <div className="text-xs text-gray-500">
-                          Máximo ({ciclo.dias.length} días × 7h13m): {formatMinutes(ciclo.maximoCiclico)}
+                          Máximo ({ciclo.dias.length} días × 8h): {formatMinutes(ciclo.maximoCiclico)}
                         </div>
                         {ciclo.horasExtraMin > 0 ? (
                           <div className="text-red-600 font-semibold mt-1">
@@ -1571,9 +1580,9 @@ const ScheduleAnalyzer = () => {
               <div className="p-4 bg-green-50 rounded-lg">
                 <h4 className="font-semibold text-green-800 mb-2">Jornada Cíclica y Horas Extraordinarias</h4>
                 <p><strong>Jornada cíclica</strong> = suma jornada efectiva de todos los turnos del ciclo + <strong>50% de los SS</strong> que no hayan contado ya como efectivos (2.28).</p>
-                <p className="mt-1"><strong>Máximo cíclico</strong> = nº días trabajo × <strong>7h 13min</strong>.</p>
+                <p className="mt-1"><strong>Máximo cíclico</strong> = nº días trabajo × <strong>8h</strong>: 40h en el ciclo de 5 días (2.41).</p>
                 <p className="mt-1">El exceso sobre el máximo cíclico son <strong>horas extraordinarias</strong>, que se acumulan al final de cada ciclo en el fondo de compensación.</p>
-                <p className="mt-1 text-xs text-gray-600">Los 7h 13min salen de la jornada anual de 1.536h en 213 días (III Convenio Grupo Renfe). Los ciclos cortados por el cambio de mes se muestran como provisionales y no suman en el fondo.</p>
+                <p className="mt-1 text-xs text-gray-600">Los ciclos cortados por el cambio de mes se muestran como provisionales y no suman en el fondo.</p>
               </div>
 
               <div className="p-4 bg-purple-50 rounded-lg">
@@ -1590,7 +1599,7 @@ const ScheduleAnalyzer = () => {
 
               <div className="p-4 bg-gray-50 rounded-lg col-span-full">
                 <h4 className="font-semibold text-gray-700 mb-2">Descansos Compensatorios — Días de Descanso No Disfrutados</h4>
-                <p>Cuando no se disfruta un descanso ordinario (por descanso entre ciclos insuficiente), se tiene derecho a un <strong>descanso alternativo</strong>. Los días del ciclo en que se compensan estos descansos computan con una jornada efectiva de <strong>7h 13min</strong> para la tasación de dicho ciclo.</p>
+                <p>Cuando no se disfruta un descanso ordinario (por descanso entre ciclos insuficiente), se tiene derecho a un <strong>descanso alternativo</strong>.</p>
                 <p className="mt-1 text-xs text-gray-600">Los descansos compensatorios (generados por el fondo de compensación) también deben disfrutarse en las 14 semanas siguientes al cierre del mes en que se generaron.</p>
               </div>
             </div>
